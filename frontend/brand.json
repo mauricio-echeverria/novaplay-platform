@@ -1,0 +1,14 @@
+{
+  "name": "NovaPlay",
+  "wordmark": "NOVAPLAY",
+  "wordmarkParts": ["NOVA", "PLAY"],
+  "tagline": "Tu universo de entretenimiento",
+  "colors": {
+    "primary": "#7C3AED",
+    "secondary": "#A78BFA",
+    "background": "#09090F",
+    "surface": "#18151F",
+    "text": "#FFFFFF"
+  },
+  "storageNote": "Las claves de localStorage conservan el prefijo histórico 'homeflix:' a propósito: así no se pierden favoritos ni progreso."
+}

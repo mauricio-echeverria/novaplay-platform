@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NovaPlay · Diagnóstico del TV</title>
+<style>
+  html,body{margin:0;background:#0b0b12;color:#e8e8f2;font-family:system-ui,Arial,sans-serif}
+  body{padding:2vh 3vw;font-size:2.6vh;line-height:1.35}
+  h1{font-size:4vh;margin:0 0 1vh;color:#A78BFA}
+  .sub{color:#9a9ab5;margin-bottom:2vh}
+  #bar{height:1.2vh;background:#22223a;border-radius:1vh;overflow:hidden;margin:1vh 0 2vh}
+  #bar i{display:block;height:100%;width:0;background:#7C3AED;transition:width .2s}
+  table{border-collapse:collapse;width:100%}
+  td{padding:.5vh 1vw;border-bottom:1px solid #22223a;vertical-align:top}
+  td:first-child{width:34%;color:#b7b7d0}
+  .ok{color:#34d399}.no{color:#f87171}.part{color:#fbbf24}.na{color:#9a9ab5}
+  button{font-size:3vh;padding:1.2vh 2.4vw;border-radius:1vh;border:.5vh solid #7C3AED;background:#15152a;color:#fff;margin:1vh 1vw 1vh 0}
+  button:focus{outline:none;border-color:#fff;box-shadow:0 0 0 .6vh #7C3AED}
+  #keys{font-family:monospace;color:#cfcfe8;min-height:6vh;word-break:break-all}
+  video{position:absolute;left:-9999px;width:320px;height:180px}
+</style>
+</head>
+<body>
+<h1>NovaPlay · Diagnóstico del navegador</h1>
+<div class="sub">No se recopilan datos personales ni credenciales. Los resultados solo se envían al Mac de esta red. <span id="status">Ejecutando…</span></div>
+<div id="bar"><i></i></div>
+<div><button id="btnFs">Probar pantalla completa</button><button id="btnAgain">Repetir pruebas</button><button id="btnKeys">Probar botones del mando</button></div>
+<div id="keys">Botones del mando (pulsa «Probar botones del mando» y luego tus botones durante 15 s)…</div>
+<table id="out"></table>
+<video id="v" muted playsinline></video>
+<script>
+(function () {
+  'use strict';
+  var R = { version: 1, tests: {}, notes: [] };
+  var rows = [];
+  var T = function (k, v, st, note) { R.tests[k] = { value: v, status: st, note: note || null }; };
+  var $ = function (id) { return document.getElementById(id); };
+  var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  var withTimeout = function (p, ms) { return Promise.race([p, new Promise(function (r) { setTimeout(function () { r('TIMEOUT'); }, ms); })]); };
+  var steps = [];
+  var done = 0;
+
+  function section(name, fn) { steps.push({ name: name, fn: fn }); }
+
+  // ---------- 1. Entorno ----------
+  section('Entorno', async function () {
+    var n = navigator;
+    T('userAgent', n.userAgent, 'info');
+    T('platform', n.platform || null, 'info');
+    T('language', n.language, 'info');
+    T('screen', screen.width + '×' + screen.height + ' (avail ' + screen.availWidth + '×' + screen.availHeight + ')', 'info');
+    T('viewport', window.innerWidth + '×' + window.innerHeight, 'info');
+    T('devicePixelRatio', window.devicePixelRatio, 'info');
+    T('cpuCores', n.hardwareConcurrency || null, 'info');
+    T('deviceMemoryGB', n.deviceMemory || null, 'info');
+    T('online', n.onLine, 'info');
+    if (n.connection) T('connection', (n.connection.effectiveType || '?') + ' · ' + (n.connection.downlink || '?') + ' Mbit/s · rtt ' + (n.connection.rtt || '?') + ' ms', 'info');
+    if (n.userAgentData) {
+      try {
+        var h = await n.userAgentData.getHighEntropyValues(['platformVersion', 'model', 'fullVersionList']);
+        T('uaClientHints', JSON.stringify({ mobile: n.userAgentData.mobile, platform: n.userAgentData.platform, model: h.model, platformVersion: h.platformVersion, brands: (h.fullVersionList || n.userAgentData.brands || []).map(function (b) { return b.brand + ' ' + b.version; }) }), 'info');
+      } catch (e) { T('uaClientHints', 'no disponible: ' + e.name, 'na'); }
+    } else T('uaClientHints', 'no disponible', 'na');
+    T('isWebView', /\bwv\b|; wv\)/.test(n.userAgent) ? 'sí (Android WebView)' : 'no', 'info');
+  });
+
+  // ---------- 2. JavaScript / APIs web ----------
+  section('APIs web', async function () {
+    var feat = {
+      fetch: typeof fetch === 'function', EventSource: typeof EventSource === 'function', AbortController: typeof AbortController === 'function',
+      Promise_async: (function () { try { new Function('return (async()=>1)()')(); return true; } catch (e) { return false; } })(),
+      optionalChaining: (function () { try { new Function('var a={};return a?.b?.c ?? 1')(); return true; } catch (e) { return false; } })(),
+      BigInt: typeof BigInt === 'function', structuredClone: typeof structuredClone === 'function', URLSearchParams: typeof URLSearchParams === 'function',
+      TextEncoder: typeof TextEncoder === 'function', ResizeObserver: typeof ResizeObserver === 'function', IntersectionObserver: typeof IntersectionObserver === 'function',
+      localStorage: (function () { try { localStorage.setItem('np-diag', '1'); var ok = localStorage.getItem('np-diag') === '1'; localStorage.removeItem('np-diag'); return ok; } catch (e) { return false; } })(),
+      sessionStorage: (function () { try { sessionStorage.setItem('np-diag', '1'); sessionStorage.removeItem('np-diag'); return true; } catch (e) { return false; } })(),
+      cookies: (function () { try { document.cookie = 'npdiag=1; path=/; max-age=60'; var ok = document.cookie.indexOf('npdiag=1') >= 0; document.cookie = 'npdiag=; path=/; max-age=0'; return ok; } catch (e) { return false; } })(),
+      indexedDB: typeof indexedDB !== 'undefined', serviceWorker: 'serviceWorker' in navigator, canvas2d: !!document.createElement('canvas').getContext('2d'),
+      svg: (function () { try { var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('width', '10'); s.setAttribute('height', '10'); var r = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); r.setAttribute('width', '10'); r.setAttribute('height', '10'); s.appendChild(r); document.body.appendChild(s); var ok = s.getBBox().width === 10; document.body.removeChild(s); return ok; } catch (e) { return false; } })(),
+      requestFullscreen: !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen), fullscreenEnabled: !!(document.fullscreenEnabled || document.webkitFullscreenEnabled),
+      MediaSource: typeof MediaSource !== 'undefined' || typeof WebKitMediaSource !== 'undefined', MediaCapabilities: !!(navigator.mediaCapabilities && navigator.mediaCapabilities.decodingInfo),
+      PictureInPicture: !!document.pictureInPictureEnabled, RemotePlayback: 'remote' in HTMLMediaElement.prototype, Gamepad: typeof navigator.getGamepads === 'function',
+      cssGrid: !!(window.CSS && CSS.supports('display', 'grid')), cssVars: !!(window.CSS && CSS.supports('--a', '0')), aspectRatio: !!(window.CSS && CSS.supports('aspect-ratio', '1/1')),
+      backdropFilter: !!(window.CSS && (CSS.supports('backdrop-filter', 'blur(1px)') || CSS.supports('-webkit-backdrop-filter', 'blur(1px)'))), focusVisible: (function () { try { document.querySelector(':focus-visible'); return true; } catch (e) { return false; } })()
+    };
+    Object.keys(feat).forEach(function (k) { T('api.' + k, feat[k] ? 'sí' : 'no', feat[k] ? 'ok' : 'no'); });
+    // fps medido
+    var frames = 0, t0 = performance.now();
+    await new Promise(function (res) { (function tick() { frames++; if (performance.now() - t0 < 1000) requestAnimationFrame(tick); else res(); })(); });
+    T('rafFps', frames, frames >= 50 ? 'ok' : (frames >= 25 ? 'part' : 'no'), 'fotogramas por segundo de requestAnimationFrame');
+  });
+
+  // ---------- 3. Red: latencia, Range, SSE ----------
+  section('Red', async function () {
+    var rtts = [];
+    for (var i = 0; i < 15; i++) { var s = performance.now(); try { await fetch('/ping', { cache: 'no-store' }).then(function (r) { return r.json(); }); rtts.push(performance.now() - s); } catch (e) { break; } }
+    rtts.sort(function (a, b) { return a - b; });
+    if (rtts.length) T('fetchRtt', 'mediana ' + rtts[Math.floor(rtts.length / 2)].toFixed(1) + ' ms · máx ' + rtts[rtts.length - 1].toFixed(1) + ' ms (n=' + rtts.length + ')', 'ok');
+    else T('fetchRtt', 'fetch falló', 'no');
+    // ¿Resuelve el navegador nombres .local (mDNS)? Solo se guarda el resultado, no el nombre.
+    try {
+      var hn = await fetch('/ping?host=1', { cache: 'no-store' }).then(function (r) { return r.json(); });
+      if (hn.host) {
+        var name = /\.local$/i.test(hn.host) ? hn.host : hn.host + '.local';
+        var okLocal = await withTimeout(fetch('http://' + name + ':' + location.port + '/ping', { mode: 'no-cors', cache: 'no-store' }).then(function () { return true; }, function () { return false; }), 6000);
+        T('resuelveNombreLocal', okLocal === true ? 'sí: el navegador alcanza http://<nombre-del-mac>.local' : (okLocal === 'TIMEOUT' ? 'sin respuesta (6 s)' : 'no resuelve nombres .local'), okLocal === true ? 'ok' : 'no', 'permitiría usar un nombre fijo en vez de la IP');
+      }
+    } catch (e) { T('resuelveNombreLocal', 'prueba falló: ' + e.name, 'na'); }
+    // POST
+    try { var s2 = performance.now(); var r2 = await fetch('/report?probe=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"probe":true}' }); T('postRtt', r2.status + ' en ' + (performance.now() - s2).toFixed(1) + ' ms', r2.status === 200 || r2.status === 400 ? 'ok' : 'part'); } catch (e) { T('postRtt', 'falló', 'no'); }
+    // Range
+    try {
+      var rr = await fetch('/range-test', { headers: { Range: 'bytes=100-199' } }); var buf = await rr.arrayBuffer();
+      T('httpRange', rr.status + ' · ' + buf.byteLength + ' bytes · Content-Range: ' + rr.headers.get('Content-Range'), rr.status === 206 && buf.byteLength === 100 ? 'ok' : 'no');
+    } catch (e) { T('httpRange', 'falló: ' + e.name, 'no'); }
+    // SSE + reconexión
+    if (typeof EventSource !== 'function') { T('sse', 'EventSource no existe', 'no'); T('sseReconnect', 'n/a', 'na'); return; }
+    var res = await withTimeout(new Promise(function (resolve) {
+      var es = new EventSource('/sse'), msgs = 0, opens = 0, lat = [], t0 = performance.now(), firstMsg = null, lastN = 0, gaps = 0, finished = false;
+      es.onopen = function () { opens++; };
+      es.onmessage = function (ev) { msgs++; var d = JSON.parse(ev.data); lat.push(Date.now() - d.t); if (firstMsg === null) firstMsg = performance.now() - t0; };
+      es.onerror = function () { if (!finished && opens >= 2 && msgs >= 10) { finished = true; es.close(); resolve({ msgs: msgs, opens: opens, lat: lat, firstMsg: firstMsg }); } };
+      setTimeout(function () { if (!finished) { finished = true; es.close(); resolve({ msgs: msgs, opens: opens, lat: lat, firstMsg: firstMsg }); } }, 7000);
+    }), 9000);
+    if (res === 'TIMEOUT') { T('sse', 'sin respuesta', 'no'); return; }
+    var l = res.lat.slice().sort(function (a, b) { return a - b; });
+    T('sse', res.msgs + ' eventos recibidos · primer evento a los ' + (res.firstMsg === null ? '?' : res.firstMsg.toFixed(0)) + ' ms · retardo mediano reloj servidor→cliente ' + (l.length ? l[Math.floor(l.length / 2)] : '?') + ' ms (incluye desfase de relojes)', res.msgs >= 5 ? 'ok' : 'no');
+    T('sseReconnect', res.opens + ' conexiones abiertas (el servidor cierra tras 5 eventos)', res.opens >= 2 ? 'ok' : 'no', 'EventSource debe reconectar solo');
+  });
+
+  // ---------- 4. Medios: canPlayType + MediaSource + MediaCapabilities ----------
+  section('Formatos', async function () {
+    var v = document.createElement('video');
+    var list = [
+      ['mp4 H.264+AAC', 'video/mp4; codecs="avc1.640028, mp4a.40.2"'], ['mp4 H.264 High 5.1 (4K)', 'video/mp4; codecs="avc1.640033"'],
+      ['mp4 HEVC Main', 'video/mp4; codecs="hvc1.1.6.L120.B0"'], ['mp4 HEVC Main10 (HDR10)', 'video/mp4; codecs="hvc1.2.4.L150.B0"'],
+      ['webm VP9', 'video/webm; codecs="vp9"'], ['webm VP9 Profile 2 (10-bit)', 'video/webm; codecs="vp09.02.10.10"'], ['AV1', 'video/mp4; codecs="av01.0.08M.08"'],
+      ['mkv (Matroska)', 'video/x-matroska'], ['AAC', 'audio/mp4; codecs="mp4a.40.2"'], ['MP3', 'audio/mpeg'], ['Opus (webm)', 'audio/webm; codecs="opus"'],
+      ['AC-3 (Dolby Digital)', 'audio/mp4; codecs="ac-3"'], ['E-AC-3 (Dolby Digital+)', 'audio/mp4; codecs="ec-3"'], ['DTS', 'audio/mp4; codecs="dtsc"'], ['FLAC', 'audio/flac'],
+      ['HLS nativo', 'application/vnd.apple.mpegurl'], ['WebVTT <track>', null]
+    ];
+    list.forEach(function (it) {
+      if (it[1] === null) { T('fmt.' + it[0], 'track' in document.createElement('video') && typeof TextTrack !== 'undefined' ? 'sí' : 'no', 'track' in v ? 'ok' : 'no'); return; }
+      var c = v.canPlayType(it[1]); var msv = (typeof MediaSource !== 'undefined' && MediaSource.isTypeSupported) ? MediaSource.isTypeSupported(it[1]) : null;
+      T('fmt.' + it[0], 'canPlayType="' + (c || 'no') + '" · MSE=' + (msv === null ? 'n/a' : msv), c ? (c === 'probably' ? 'ok' : 'part') : 'no');
+    });
+    if (navigator.mediaCapabilities && navigator.mediaCapabilities.decodingInfo) {
+      var caps = [['1080p H.264', 'video/mp4; codecs="avc1.640028"', 1920, 1080, 8000000], ['4K H.264', 'video/mp4; codecs="avc1.640033"', 3840, 2160, 20000000], ['1080p HEVC', 'video/mp4; codecs="hvc1.1.6.L120.B0"', 1920, 1080, 8000000], ['4K HEVC', 'video/mp4; codecs="hvc1.1.6.L150.B0"', 3840, 2160, 20000000], ['1080p VP9', 'video/webm; codecs="vp09.00.40.08"', 1920, 1080, 8000000], ['1080p AV1', 'video/mp4; codecs="av01.0.08M.08"', 1920, 1080, 8000000]];
+      for (var i = 0; i < caps.length; i++) {
+        try { var d = await navigator.mediaCapabilities.decodingInfo({ type: 'file', video: { contentType: caps[i][1], width: caps[i][2], height: caps[i][3], bitrate: caps[i][4], framerate: 30 } }); T('mc.' + caps[i][0], 'supported=' + d.supported + ' smooth=' + d.smooth + ' powerEfficient=' + d.powerEfficient, d.supported && d.smooth ? 'ok' : (d.supported ? 'part' : 'no')); }
+        catch (e) { T('mc.' + caps[i][0], 'error ' + e.name, 'na'); }
+      }
+    }
+  });
+
+  // ---------- 5. Reproducción real de clips ----------
+  function playClip(name, unmuted) {
+    return withTimeout(new Promise(function (resolve) {
+      var v = $('v'); var t0 = performance.now(); var out = { name: name };
+      v.pause(); v.removeAttribute('src'); v.load(); v.muted = !unmuted; v.src = '/media/' + name;
+      v.onerror = function () { out.error = (v.error && v.error.code) + ' ' + ((v.error && v.error.message) || ''); resolve(out); };
+      v.onplaying = function () { out.startMs = Math.round(performance.now() - t0); setTimeout(function () { out.advanced = v.currentTime > 0.2; out.size = v.videoWidth + '×' + v.videoHeight; out.w = v.videoWidth; var q = v.getVideoPlaybackQuality ? v.getVideoPlaybackQuality() : null; out.frames = q ? q.totalVideoFrames - q.droppedVideoFrames : null; out.audioBytes = (typeof v.webkitAudioDecodedByteCount === 'number') ? v.webkitAudioDecodedByteCount : null; v.pause(); resolve(out); }, 900); };
+      var p = v.play(); if (p && p.catch) p.catch(function (e) { out.playError = e.name; resolve(out); });
+    }), 6000).then(function (r) { return r === 'TIMEOUT' ? { name: name, error: 'timeout (no inició en 6 s)' } : r; });
+  }
+  section('Reproducción real', async function () {
+    var clips = [['h264-aac.mp4', 'H.264 + AAC (MP4)'], ['h264-aac-frag.mp4', 'H.264 + AAC (MP4 fragmentado)'], ['hevc-aac.mp4', 'HEVC + AAC (MP4)'], ['vp9-opus.webm', 'VP9 + Opus (WebM)'], ['av1-opus.webm', 'AV1 + Opus (WebM)'], ['h264-ac3.mkv', 'H.264 + AC-3 (MKV)']];
+    for (var i = 0; i < clips.length; i++) {
+      var r = await playClip(clips[i][0], false);
+      var vid = !r.error && !r.playError && r.advanced && r.w > 0 && (r.frames === null || r.frames > 0);
+      var aud = r.audioBytes === null ? 'audio n/d' : (r.audioBytes > 0 ? 'audio OK' : 'SIN audio');
+      var st = vid ? (r.audioBytes === 0 ? 'part' : 'ok') : 'no';
+      T('play.' + clips[i][1], vid ? 'vídeo OK (' + r.size + ', ' + r.frames + ' fotogramas, inicio ' + r.startMs + ' ms) · ' + aud : (r.error || r.playError || ('sin vídeo decodificado (' + r.size + ', ' + aud + ')')), st);
+    }
+    // autoplay con sonido sin gesto
+    var a = await playClip('h264-aac.mp4', true);
+    T('autoplaySinGestoConSonido', (!a.playError && !a.error && a.advanced && a.w > 0) ? 'permitido' : ('bloqueado: ' + (a.playError || a.error || 'no avanzó')), (!a.playError && !a.error && a.advanced && a.w > 0) ? 'ok' : 'part', 'si está bloqueado, el primer vídeo necesita un clic del usuario (en NovaPlay siempre lo hay)');
+    // MSE real
+    if (typeof MediaSource !== 'undefined') {
+      var ok = await withTimeout(new Promise(function (resolve) {
+        try {
+          var ms = new MediaSource(), v = $('v'); v.muted = true; v.src = URL.createObjectURL(ms);
+          ms.addEventListener('sourceopen', function () {
+            try {
+              var sb = ms.addSourceBuffer('video/mp4; codecs="avc1.640028, mp4a.40.2"');
+              fetch('/media/h264-aac-frag.mp4').then(function (r) { return r.arrayBuffer(); }).then(function (b) { sb.addEventListener('updateend', function () { try { ms.endOfStream(); } catch (e) {} resolve('buffered ' + (v.buffered.length ? v.buffered.end(0).toFixed(1) + ' s' : '0')); }, { once: true }); sb.appendBuffer(b); });
+            } catch (e) { resolve('error ' + e.name); }
+          }, { once: true });
+        } catch (e) { resolve('error ' + e.name); }
+      }), 5000);
+      T('mse.appendBuffer', ok, /buffered [1-9]/.test(ok) ? 'ok' : 'no');
+    } else T('mse.appendBuffer', 'sin MediaSource', 'no');
+    // pistas de texto
+    try { var v = $('v'); var tr = v.addTextTrack('subtitles', 'es', 'es'); tr.mode = 'showing'; tr.addCue(new VTTCue(0, 1, 'prueba')); T('textTrack', 'addTextTrack/VTTCue OK', 'ok'); } catch (e) { T('textTrack', 'falló ' + e.name, 'no'); }
+    $('v').pause();
+  });
+
+  // ---------- render ----------
+  var CLS = { ok: 'ok', no: 'no', part: 'part', na: 'na', info: '' };
+  function render() {
+    var html = '';
+    Object.keys(R.tests).forEach(function (k) {
+      var t = R.tests[k];
+      html += '<tr><td>' + esc(k) + '</td><td class="' + (CLS[t.status] || '') + '">' + esc(String(t.value)) + (t.note ? ' <span class="na">— ' + esc(t.note) + '</span>' : '') + '</td></tr>';
+    });
+    $('out').innerHTML = html;
+  }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  async function runAll() {
+    R = { version: 1, startedAt: new Date().toISOString(), tests: {}, keyEvents: R.keyEvents || [], notes: [] };
+    done = 0; $('status').textContent = 'Ejecutando…'; $('bar').firstElementChild.style.width = '0';
+    for (var i = 0; i < steps.length; i++) {
+      $('status').textContent = 'Ejecutando: ' + steps[i].name + '…';
+      try { await steps[i].fn(); } catch (e) { R.notes.push(steps[i].name + ': ' + e.name + ' ' + e.message); }
+      done++; $('bar').firstElementChild.style.width = (100 * done / steps.length) + '%'; render();
+    }
+    R.finishedAt = new Date().toISOString();
+    try { var r = await fetch('/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(R) }); $('status').textContent = r.ok ? 'Listo: informe enviado al Mac.' : 'Listo, pero el envío falló (' + r.status + ').'; }
+    catch (e) { $('status').textContent = 'Listo, pero no se pudo enviar el informe: ' + e.name; }
+  }
+
+  // ---------- botones del mando ----------
+  var capturing = false;
+  document.addEventListener('keydown', function (e) {
+    if (!capturing) return;
+    R.keyEvents = R.keyEvents || [];
+    R.keyEvents.push({ key: e.key, code: e.code, keyCode: e.keyCode, which: e.which, t: Math.round(performance.now()) });
+    $('keys').textContent = R.keyEvents.map(function (k) { return k.key + '(' + k.keyCode + ')'; }).join('  ');
+    e.preventDefault();
+  }, true);
+  $('btnKeys').onclick = function () {
+    capturing = true; R.keyEvents = []; $('keys').textContent = 'Pulsa ahora los botones del mando (flechas, OK, Atrás, Play/Pausa, ⏪ ⏩, números, colores)… 15 s';
+    setTimeout(function () { capturing = false; $('keys').textContent += '  [captura terminada: ' + R.keyEvents.length + ' eventos]'; fetch('/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({}, R, { keyEventsOnly: true })) }).catch(function () {}); }, 15000);
+  };
+  $('btnFs').onclick = async function () {
+    var el = document.documentElement, r = 'no';
+    try { await (el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen()); r = 'entró en pantalla completa (' + !!(document.fullscreenElement || document.webkitFullscreenElement) + ')'; await sleep(600); if (document.exitFullscreen) await document.exitFullscreen(); }
+    catch (e) { r = 'falló: ' + e.name; }
+    T('fullscreen.conGesto', r, /entró/.test(r) ? 'ok' : 'no'); render();
+    fetch('/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({}, R, { fullscreenOnly: true })) }).catch(function () {});
+  };
+  $('btnAgain').onclick = runAll;
+  $('btnAgain').focus();
+  runAll();
+})();
+</script>
+</body>
+</html>

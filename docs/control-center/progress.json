@@ -1,0 +1,575 @@
+{
+  "updated": "2026-12-18",
+  "blocks": {
+    "A-auditoria": {
+      "result": "PASS",
+      "evidence": "docs/control-center/AUDIT-2026-12.md"
+    },
+    "B-fundaciones": {
+      "result": "PASS",
+      "note": "Backup SQLite y de la aplicación (manifiesto SHA-256), verificado y restaurado en entorno aislado"
+    },
+    "C-control-center": {
+      "result": "PASS"
+    },
+    "D-administracion": {
+      "result": "PARTIAL",
+      "done": [
+        "editor de series y episodios",
+        "edición múltiple",
+        "importación con previsualización / exportación",
+        "historial y restauración",
+        "integridad multimedia",
+        "duplicados exactos",
+        "storage por temporada / vacíos / duplicados / copias",
+        "copia de la aplicación",
+        "contenido no disponible en streaming",
+        "piloto Goblin Slayer"
+      ],
+      "pending": [
+        "enriquecimiento de las 63 series restantes (715 títulos y 2.290 sinopsis)",
+        "recuperar los 12 archivos de Kaiju No. 8 (requiere los originales del usuario)",
+        "episodios con numeración alternativa (p. ej. Elfen Lied E09/E14) a revisar a mano"
+      ]
+    },
+    "E-analytics-docs": {
+      "result": "PARTIAL",
+      "done": [
+        "capturas escritorio/tablet/móvil/TV",
+        "mediciones antes/después",
+        "skills y documentación"
+      ],
+      "pending": [
+        "captura de /admin/analytics y /admin/logs nuevas (sin cambios en esta ejecución)",
+        "mediciones de CPU durante reproducción simultánea con las pantallas nuevas abiertas"
+      ]
+    },
+    "F-roadmap": {
+      "result": "PASS",
+      "note": "Solo diseño: docs/control-center/ROADMAP.md"
+    }
+  },
+  "resume": "Siguiente: enriquecer la siguiente serie con scripts/episode-metadata.mjs (ver metadataEnrichment) y recuperar Kaiju No. 8.",
+  "phase5": {
+    "updated": "2026-12-14",
+    "blocks": {
+      "A-auditoria-diseno": {
+        "result": "PASS",
+        "evidence": "AUDIT-2026-12.md (sección Fase 5), PROFILES.md"
+      },
+      "B-sqlite-perfiles-autorizacion": {
+        "result": "PASS",
+        "note": "migración #2, tokens hash, PIN scrypt + bloqueo, 20+ pruebas"
+      },
+      "C-favoritos-progreso": {
+        "result": "PASS",
+        "note": "reglas de conflicto explícitas; pruebas de concurrencia/desorden"
+      },
+      "D-migracion-localstorage": {
+        "result": "PASS",
+        "note": "dry-run + confirmación, idempotente, no borra local; verificado en navegador real"
+      },
+      "E-interfaz": {
+        "result": "PARTIAL",
+        "note": "Selección, PIN, gestión, historial, Continuar viendo con acciones verificados en Chrome real con teclado simulando el mando; sin Smart TV físico; cambiar PIN usa window.prompt (poco cómodo con mando)"
+      },
+      "F-sync-control-center": {
+        "result": "PASS",
+        "note": "A→B misma posición (303 s) y favorito < 12 s; /admin/profiles y perfil en Sesiones"
+      },
+      "G-pruebas-backups-docs": {
+        "result": "PASS",
+        "note": "209 backend + 32 frontend; restauración aislada con perfiles verificada"
+      }
+    },
+    "evidence": "capturas archivadas fuera del repositorio en `data/cleanup-backups/20261220/eliminados-imagenes-y-android.tgz`",
+    "pendingCarriedOver": [
+      "recuperar 12 archivos Kaiju No. 8",
+      "715 títulos y 2.290 sinopsis pendientes",
+      "33 episodios faltantes",
+      "16 avisos de numeración",
+      "validaciones de rendimiento pendientes"
+    ]
+  },
+  "dragonBallIncremental": {
+    "updated": "2026-12-14",
+    "result": "PASS",
+    "season1": "153/153 (1–153, sin huecos; la fuente cita 153 episodios oficiales)",
+    "added": 28,
+    "manifest": "data/reorg/Dragon_Ball-2026-12-14T01-16-26-566Z.json",
+    "titles": 28,
+    "synopses": 24,
+    "synopsesPending": "S01E67, E71, E81, E105 (fuente solo verificable parcialmente)",
+    "thumbnails": 28,
+    "extraBytes": 1726741081,
+    "remaining": "Temporada 2: falta E15; la numeración 2/3 no se revisó (fuera de alcance)",
+    "missingEpisodesTotal": "33 → 5 (derivado: 33 − 28)"
+  },
+  "metadataEnrichment": {
+    "updated": "2026-12-14",
+    "completed": [
+      "Dragon Ball (507/507 títulos y sinopsis; T1=DB 153, T2=DBZ 291 con E15 ausente en disco, T3=GT 64)",
+      "Las aventuras de Jacky Chan (95/95 títulos y sinopsis; numeración local 16/36/17/13/13 frente a la oficial 13/39/17/13/13, asignada por orden absoluto)"
+    ],
+    "source": "es.wikipedia.org Anexo:Episodios_de_Dragon_Ball / _Z / _GT (wikitexto)",
+    "coverage": "títulos 66%→87%; sinopsis 2%→22%",
+    "pending": "310−95 títulos y ~1.680 sinopsis en 62 series (ver METADATA-COVERAGE.md)",
+    "resume": "node scripts/episode-metadata.mjs pending [serie]; siguiente: series con 0 % (Las aventuras de Jacky Chan, zoids, Bakuman, Evangelion)"
+  },
+  "newSeries": [
+    {
+      "id": "4ee38362d42c",
+      "folder": "C The Money of Soul and Possibility Control",
+      "date": "2026-12-14",
+      "episodes": 11,
+      "titles": 11,
+      "synopses": 0,
+      "manifest": "data/reorg/C_The_Money_of_Soul_and_Possibility_Control-2026-12-14T01-44-26-495Z.json",
+      "pending": "sinopsis por episodio; dos JPG apaisados no válidos como poster (poster generado del vídeo)"
+    },
+    {
+      "id": "f61879a1450e",
+      "folder": "Hunter x Hunter",
+      "date": "2026-12-14",
+      "episodes": 148,
+      "specials": 2,
+      "titles": 148,
+      "synopses": 0,
+      "manifest": "data/reorg/Hunter_x_Hunter-2026-12-14T01-49-26-644Z.json",
+      "pending": "sinopsis; miniaturas S01E106–E148 fallaron (el servidor escaneó durante el movimiento) → regenerar desde Control Center; títulos en inglés (fuente es.wikipedia)"
+    },
+    {
+      "id": "4c703e5f96fe",
+      "folder": "Solo Leveling",
+      "date": "2026-12-14",
+      "added": "Season 02 (13 eps MKV 1080p, desde SOLEVT2 RAR protegido)",
+      "titles": "S02 13/13 (es.wikipedia, origen translation)",
+      "synopses": 0,
+      "pending": "sinopsis S02; S02E02 dura 47 min (el doble que el resto): revisar si contiene 2 episodios; MKV con ~40 pistas de subtítulos/fuentes: motor hará remux+transcode de vídeo según auditoría compat"
+    },
+    {
+      "id": "6bb3a93b987d",
+      "folder": "Magicano",
+      "date": "2026-12-14",
+      "episodes": 13,
+      "titles": 13,
+      "synopses": 13,
+      "manifest": "data/reorg/Magicano-2026-12-14T02-46-56-405Z.json",
+      "pending": "12 .srt externos sin soporte en la app; Magikano.jpg apaisado ignorado como poster"
+    }
+  ],
+  "phase6": {
+    "status": "closed-with-pending",
+    "blockA": "PASS",
+    "blockB": "PASS (título corto artworkTitle, Studio validado 13/13 en servidor aislado; pendiente de contenido: recomponer posters antiguos sin base)",
+    "blockC": "PASS (contentType explícito, filtro de resolución FFprobe, búsqueda S01E07/serie+número/temporada, filas dinámicas)",
+    "blockD": "PASS (estados, reiniciar/continuar, progreso en tarjetas con denominador reproducible, recomendaciones locales explicables)",
+    "blockE": "PARTIAL (diálogo PIN con teclado numérico, foco atrapado, anillo fino/grueso, navegación validada con teclado real; falta validar en Hisense físico)",
+    "blockF": "PARTIAL (skills series-metadata/novaplay-profiles/series-onboarding actualizadas, capturas 390/768/1440/1920/3840 revisadas, rendimiento sin regresión; pendiente: carga UI y concurrencia con transcodificación)",
+    "tests": "backend 233 + frontend 63 = 296",
+    "note": "Servidor 3000 no reiniciado; cambios de artwork activos tras rebuild+restart",
+    "server": "El usuario reinició el 3000 a las 23:06 con el build nuevo (no se reinició de nuevo). Backup en data/backups/phase6-20261213-230831 (SQLite VACUUM INTO + copia de artwork + artwork-sha256.txt, 312 archivos). Dos refresh posteriores: hashes idénticos.",
+    "artworkImproved": [
+      "Akikan",
+      "Bakuman",
+      "Ben To",
+      "Baka to Test to Shokanjuu",
+      "Evangelion",
+      "Zoids",
+      "Teen Wolf",
+      "Vampire Knight"
+    ],
+    "screens": "capturas archivadas fuera del repositorio en `data/cleanup-backups/20261220/eliminados-imagenes-y-android.tgz`",
+    "manifestAfterSelection": "data/backups/phase6-20261213-230831/artwork-sha256-after-selection.txt",
+    "sidecarSubtitles": "backend/src/playback/sidecars.ts: .srt/.vtt junto al vídeo (S01E01.srt, S01E01.es.srt), índices ≥1000, Latin-1→UTF-8→WebVTT; tests en sidecars.test.ts y playback.test.ts. Activo tras reiniciar el servidor. Magikano: .srt aún en la raíz con nombres 01-Título.srt; falta renombrarlos a Season 01/S01Exx.srt (pendiente de autorización).",
+    "closure": "docs/control-center/PHASE6-CLOSURE.md",
+    "smartTvChecklist": "docs/control-center/SMARTTV-CHECKLIST.md",
+    "thumbnailsFix": "thumbFailed persistido se reintenta una vez por arranque; 43 miniaturas de Hunter x Hunter recuperadas",
+    "catalogSimplification": "Barra compacta (Géneros ▾ · Filtros [n] · Orden ▾) + panel lateral/hoja inferior con borrador (tipo, estado, favoritas, década, año, resolución, recientes; Aplicar/Limpiar/Cerrar); filtros en URL (nuevo ?anio=); foco atrapado y restaurado; capturas antes/después en screens-phase6"
+  },
+  "replacements": [
+    {
+      "series": "Las aventuras de Jacky Chan",
+      "date": "2026-12-14",
+      "detail": "95 episodios reemplazados por la versión BlizzBoyGames (13/39/17/13/13 = numeración oficial); originales conservados en data/replaced/jackie-chan-20261213-235352/ con mapping.json; episodes.json remapeado por título (3 por eliminación: S01E02, S01E08, S02E02)",
+      "pending": "verificar S02E02/S02E01 mapeo, S02E34 mpeg4 requiere transcode de vídeo; thumbnails en cola"
+    }
+  ],
+  "organizationFix": {
+    "date": "2026-12-14",
+    "scope": [
+      "Sword Art Online",
+      "Dr. Stone",
+      "Kokoro Connect",
+      "Rosario + Vampire",
+      "No Game, No Life",
+      "Kaiju No. 8"
+    ],
+    "done": [
+      "Dr. Stone S3 parte 2 -> Season 03 E12-E22 (SHA-256 verificado, manifiesto data/reorg/Dr_Stone-*), títulos y sinopsis",
+      "Kokoro Connect 09 -> S01E09; 'Kokoro Connect 9' conservado como versión alternativa",
+      "Rosario Capu 07/08 = versiones alternativas de S02E07/E08 (no movidas)",
+      "Nogamv3 (clip de 173 s) -> pendiente de clasificar (S00)",
+      "SAO: 49 sinopsis importadas; temporadas ya correctas",
+      "Kaiju: 12 archivos de 0 bytes sin trabajos ni reintentos",
+      "Escáner: número final, numeral romano en carpetas/nombres, partes, pending-classification, desempate de duplicados",
+      "reorganize-series.mjs: --offset"
+    ],
+    "backup": "data/backups/organizacion-20261214-pre",
+    "tests": "backend 240 + frontend 63"
+  },
+  "pokemonOnboarding": {
+    "date": "2026-12-16",
+    "series": "Pokemon",
+    "episodes": 82,
+    "organized": "Season 01 (SHA-256 verificado, manifiesto data/reorg/Pokemon-2026-12-16*)",
+    "titles": "82/82 desde nombres de archivo (latino)",
+    "synopsis": 0,
+    "artwork": "generada desde fotogramas, provisional (revisar en Artwork Studio)",
+    "compat": "H.264 640x480 + AAC, direct play",
+    "script": "reorganize-series.mjs ahora entiende 'Capitulo/Capítulo/Cap N'",
+    "seasons2and3": "2026-12-16: Season 02 (36, Islas Naranja, JA 083–118 incl. 092/101) y Season 03 (41, Viajes Johto, JA 119–159) organizadas con reorganize-series.mjs (manifiesto data/reorg/Pokemon-2026-12-16T01-32-02-862Z.json, 77 SHA-256 verificados). 77 títulos latam importados de WikiDex; sin sinopsis. Pendiente: 'Pokemon 4' (52 archivos, aparecido en la carpeta) sin organizar; el mapeo archivo→episodio de S02 asume orden JA."
+  },
+  "phase7": {
+    "status": "in-progress-pending-restart",
+    "blockA": "PASS (película = entidad propia; reutiliza pipeline como S01E01 interno; sin cambios de esquema SQLite)",
+    "blockB": "PASS (movieScanner, organize-movies.mjs con SHA-256/manifiesto/revert, metadata ampliada, carátulas generadas provisionales; 2 películas reales organizadas)",
+    "blockC": "PASS (nav Películas, /movies con 3 controles, /movies/:id sin temporadas, home/continuar/mi lista/buscador mixtos, reproductor único)",
+    "blockD": "PASS (favoritos/progreso/historial con IDs de película, aislamiento por perfil, sin migración)",
+    "blockE": "PASS (dashboard, biblioteca, editor, carátulas, integridad, sesiones, analítica separados serie/película)",
+    "blockF": "PARTIAL (tests y capturas OK; sin validar en Smart TV físico; reinicio del 3000 pendiente por reproducción activa)",
+    "tests": "backend 256 + frontend 69 = 325 (typecheck limpio)",
+    "screens": "capturas archivadas fuera del repositorio en `data/cleanup-backups/20261220/eliminados-imagenes-y-android.tgz`",
+    "movies": [
+      "Ookami Kodomo no Ame to Yuki (2012)",
+      "Summer Wars (2009)"
+    ],
+    "manifest": "data/reorg/movies-2026-12-16T00-51-14-117Z.json",
+    "perf": "servidor aislado: escaneo inicial 175 ms; /api/series 1.4 ms; /api/movies 0.5 ms; Range 206 TTFB ~1-3 ms; RSS 83 MB en reposo",
+    "pendingFromPhase6": "Hisense físico, sinopsis restantes, posters antiguos sin base",
+    "pendingRestart": "Reconstruir (npm run build) y reiniciar el 3000 está autorizado pero se difirió: había una reproducción activa desde 192.168.1.13 (no se interrumpe). Tras reiniciar: validar 73 series, 2 películas, perfiles/favoritos/progreso, Range."
+  },
+  "onboarding20261216": {
+    "pokemon": "S02 (36), S03 (41), S04 (52), S05 (65) + Specials S00E01-05 (3 cortos, Mystery Dungeon, especial 10º aniversario). Manifiestos data/reorg/Pokemon-2026-12-16T01-32/01-39/01-53/01-57. Títulos latam WikiDex; sin sinopsis. S05E41 es JA 252 (sin doblaje, título traducido).",
+    "codeLyoko": "nueva serie, 95 eps en 4 temporadas (26/26/13/30), 4 archivos .avi (S01E16, S03E09, S04E02, S03E13) por verificar con FFprobe. Títulos Spain (es.wikipedia) validados contra nombres de archivo. Manifiesto data/reorg/Code_Lyoko-2026-12-16T01-53-30-712Z.json. metadata.json con contentType western-animation.",
+    "peliculas": "13 películas Pokémon (1-8, 10-13 + especial 3.5) organizadas, manifiesto data/reorg/movies-2026-12-16T01-56-51-104Z.json. Sinopsis redactadas por Claude (sin fuente específica) -> revisar. Falta la película 9 (Pokémon Ranger y el Templo del Mar).",
+    "pending": "miniaturas/FFprobe de Pokémon S05, S00 y Code Lyoko se completan al terminar la reproducción activa (jobs en pausa mientras alguien ve); carátula de Code Lyoko generada provisional; ZIP originales y ~/Downloads/novaplay-staging siguen en Descargas (borrado a cargo del usuario).",
+    "higurashiBtooom": "BTOOOM! (12 eps) y Higurashi no Naku Koro ni (S01 26, S02 Kai 24, Specials 11: OVA, Rei 5, Kira 4, Kaku Outbreak). Manifiestos data/reorg/BTOOOM_-…02-28-23 y Higurashi_…02-29-33 (reaplicado en orden cronológico tras revertir el primero). Títulos es.wikipedia; sin sinopsis. Carátulas DVD aportadas (apaisadas) rechazadas por el motor → generadas desde fotogramas, provisionales. S00E01 'OVA' sin identificar. Miniaturas copiadas a data/ (servidor 3000 las toma al terminar la reproducción o reiniciar).",
+    "lote3": "11eyes (12+OVA), Amagi Brilliant Park (13 + OVA ep14 + 2 shorts en S00), Another (11 eps + OVA; FALTA el episodio 8), Ansatsu Kyoushitsu (S01 22, S02 25), Aoki Hagane no Arpeggio Ars Nova (12), Arakawa Under the Bridge (13). Manifiestos data/reorg/*-2026-12-16T03-22-*. Sin títulos/sinopsis de episodio (sin fuente en español fiable). reorganize-series.mjs: ahora 'NN nombre MM' usa MM como episodio ('11 eyes 01'). Carátulas: Ansatsu y Aoki usan las aportadas; resto generadas. Miniaturas copiadas a data/ (visibles al terminar la reproducción activa o reiniciar).",
+    "limitless": "Limitless (CBS 2015, 22 eps, S01) organizada (manifiesto data/reorg/Limitless-2026-12-16T03-35-37-533Z.json); títulos originales en inglés + airDate (en.wikipedia); mezcla de calidades (S01E01 1080p H264+AC3, S01E07 640x360, S01E22 720p HEVC+MP3). Carátula generada provisional."
+  },
+  "connect20261216": {
+    "result": "PASS (funcional; pendientes menores)",
+    "done": [
+      "ConnectService (pairing QR/código, dispositivos, SSE+POST, comandos con ack)",
+      "migración paired_devices",
+      "pantallas /pair /connect /remote, Mis dispositivos, Otro dispositivo",
+      "Control Center: dispositivos vinculados",
+      "pruebas backend+frontend",
+      "E2E en Chrome (TV+iPhone emulado)",
+      "selector de destino + PlayLink (reproducción remota desde los botones principales)",
+      "confirmación real de open (arranque del vídeo) + autoplay bloqueado + stop",
+      "validación de contenido en servidor",
+      "receptor global (también en carga/selección de perfil)",
+      "fix: apagado del servidor ya no revoca televisores",
+      "fix: salida del reproductor conserva la posición",
+      "E2E dos contextos con evidencia Range/sesiones",
+      "skill novaplay-connect",
+      "prueba física iPhone + Chromecast «Televisor de ejemplo»: confirmada por la persona (2026-12-16): el vídeo se reproduce en el televisor"
+    ],
+    "pending": [
+      "autoplay sin gesto en el WebView real",
+      "Mi lista sin botón directo",
+      "HTTPS local opcional",
+      "segmentos intro/créditos (sin datos)",
+      "anotar latencia/mando/audio-subtítulos en hardware"
+    ],
+    "doc": "docs/control-center/CONNECT.md",
+    "physicalValidation": {
+      "date": "2026-12-16",
+      "devices": "iPhone + Chromecast con Google TV «Televisor de ejemplo»",
+      "confirmedPhysically": [
+        "emparejamiento por QR",
+        "envío de contenido desde el iPhone",
+        "el vídeo se reproduce en el televisor y no en el teléfono"
+      ],
+      "validatedOnlyByTestsOrSimulation": [
+        "aprobación con PIN",
+        "comandos remotos (pausa, ±10 s, barra, siguiente/anterior, detener)",
+        "reemplazo con confirmación",
+        "reconexión SSE",
+        "revocación/desconexión",
+        "persistencia de vinculaciones",
+        "recuperación de progreso"
+      ],
+      "notRecorded": [
+        "autoplay con sonido sin gesto",
+        "latencia",
+        "audio/subtítulos",
+        "pantalla completa",
+        "botones del mando",
+        "app que abre NovaPlay"
+      ]
+    }
+  },
+  "tvDiscovery": {
+    "status": "PARTIAL",
+    "date": "2026-12-16",
+    "report": "docs/control-center/TV-DISCOVERY.md",
+    "finding": "Cliente real = Chromecast HD (Google TV) 'Televisor de ejemplo' 192.168.1.13, UA Android WebView Chromium 159; Hisense no localizado. Salientes a LAN bloqueados por permiso Red local de macOS (solo mDNS). POC: scripts/tv-diag-server.mjs + docs/control-center/tv-diag/ (puerto 3140, se apaga solo).",
+    "pending": "Usuario: ejecutar diag en la app del TV (X-Requested-With, mando, fullscreen), reserva DHCP, mirar HDMI-CEC; validar Connect real (TV-DISCOVERY §12); autorizar: mDNS _novaplay._tcp en servidor, ADB/Android SDK, POC APK. Sin reiniciar NovaPlay.",
+    "round2": "2026-12-16: permiso Red local concedido; lecturas solo a 192.168.1.13: 8008/8009/8443/6466/6467 abiertos, 5555 cerrado; DIAL y SSDP unicast OK; sin DLNA/AirPlay; adb/Java/SDK no instalados. userAgent.ts corregido (+Chromecast|Google TV) con backend/test/useragent.test.ts (activo tras reiniciar).",
+    "docs": [
+      "docs/control-center/TV-DISCOVERY.md",
+      "docs/control-center/TV-APK-POC.md"
+    ]
+  },
+  "conflicts": [
+    {
+      "date": "2026-12-16",
+      "file": "frontend/src/components/EpisodeCard.tsx",
+      "what": "quedó en 0 bytes a las 00:54 durante trabajo simultáneo de dos sesiones; la sesión de Connect lo reconstruyó a las 00:55 (4521 bytes). No se sobrescribió.",
+      "resolution": "verificado: contenido válido, typecheck y pruebas OK"
+    }
+  ],
+  "consolidation20261216": {
+    "result": "PASS",
+    "tests": {
+      "backend": 294,
+      "frontend": 84,
+      "total": 378
+    },
+    "typecheck": "OK",
+    "build": "hecho por la otra sesión (dist 01:12); no repetido",
+    "mdns": "backend/src/network/mdns.ts + 4 pruebas; anuncio _novaplay._tcp visible con dns-sd -B",
+    "userAgentChromecast": "en dist",
+    "backup": "data/code-backups/src-20261216-0125.tgz",
+    "visual": "EpisodeCard: miniaturas, títulos, estado y navegación OK en 1440 px; progreso/vistos/no disponibles cubiertos por pruebas, no por captura",
+    "pendingForUser": [
+      "Validar remoto en el Chromecast real",
+      "Reserva DHCP del Mac"
+    ]
+  },
+  "nextPhase": {
+    "name": "NovaPlay TV APK",
+    "approach": "Android WebView reutilizando el frontend; descubrimiento automático _novaplay._tcp (NsdManager)",
+    "prereqs": [
+      "mDNS en servidor: HECHO y activo (dns-sd -B lo ve)",
+      "userAgent Chromecast=tv: HECHO y activo",
+      "reserva DHCP del Mac (usuario)",
+      "ADB/sideload en Chromecast (requiere autorización y opciones de desarrollador por el usuario)",
+      "JDK 17 + Android SDK: INSTALADOS 2026-12-16 (brew: openjdk@17 → /opt/homebrew/opt/openjdk@17; android-commandlinetools → SDK /opt/homebrew/share/android-commandlinetools con platform-tools/adb, platforms;android-34, build-tools;34.0.0; licencias aceptadas)",
+      "Gradle: pendiente (se instalará al iniciar la POC)"
+    ],
+    "doc": "docs/control-center/TV-APK-POC.md",
+    "status": "preparada, entorno de compilación listo; no iniciada"
+  },
+  "novaplayTv": {
+    "version": "1.0.0",
+    "result": "PASS (validación física general confirmada por el usuario el 2026-12-16: «funciona perfecto»; checklist §13 sin desglosar punto a punto)",
+    "blocks": {
+      "A_preparacion": "PASS",
+      "B_apk_base": "PASS",
+      "C_discovery": "PASS (mDNS real validado en emulador)",
+      "D_experiencia_tv": "PASS en emulador; mando físico/ciclo de vida real pendientes",
+      "E_connect": "PASS según el usuario en el uso general; detalle QR/remoto sobre la APK no desglosado",
+      "F_build": "PASS",
+      "G_instalacion": "PASS: instalada 2026-12-16 01:51 en Chromecast HD (adb inalámbrico; solo com.novaplay.tv)",
+      "H_validacion_fisica": "PASS general según el usuario; puntos individuales no registrados (reinicio del servidor y cambio de IP sin probar)"
+    },
+    "apk": {
+      "path": "android-tv/app/build/outputs/apk/debug/app-debug.apk",
+      "sha256": "39d8833711e020415e876008fa9530921596ce18a57f3a0ec64d7cdbdf849097",
+      "bytes": 1022881,
+      "applicationId": "com.novaplay.tv",
+      "signature": "debug"
+    },
+    "tests": {
+      "gradleUnit": 16,
+      "backend": 295,
+      "frontend": 86
+    },
+    "tooling": {
+      "jdk": "openjdk@17",
+      "agp": "8.7.3",
+      "kotlin": "2.0.21",
+      "gradle": "8.10.2 (wrapper)",
+      "sdk": "/opt/homebrew/share/android-commandlinetools",
+      "avd": "novaplay_tv (google-tv arm64, 1920x1080)"
+    },
+    "serverChangesPendingActivation": [
+      "/api/health incluye app:'novaplay'",
+      "userAgent.ts reconoce NovaPlayTV",
+      "frontend device.ts reconoce Chromecast/NovaPlayTV (requiere build del frontend)"
+    ],
+    "doc": "docs/control-center/NOVAPLAY-TV.md",
+    "scripts": [
+      "scripts/tv-build.sh",
+      "scripts/tv-discover.sh",
+      "scripts/tv-install.sh",
+      "scripts/tv-logs.sh"
+    ],
+    "pending": [
+      "validación física §13",
+      "reserva DHCP del Mac",
+      "reiniciar servidor + build del frontend para activar app/UA/device.ts",
+      "firma release (keystore del usuario)",
+      "apagar Depuración inalámbrica en el Chromecast al terminar las pruebas"
+    ],
+    "physicallyConfirmed": [
+      "APK instalada y abre",
+      "interfaz funciona",
+      "reproducción de una serie correcta"
+    ]
+  },
+  "episodeTitles20261217": {
+    "series": [
+      "11 Eyes",
+      "Amagi Brilliant Park",
+      "Another",
+      "Ansatsu Kyoushitsu",
+      "Aoki Hagane no Arpeggio Ars Nova",
+      "Arakawa Under the Bridge"
+    ],
+    "episodesAdded": 109,
+    "titleOrigin": "translation (traducidos al español desde los títulos en inglés/romaji de Wikipedia)",
+    "sources": [
+      "https://en.wikipedia.org/wiki/11eyes",
+      "https://en.wikipedia.org/wiki/Amagi_Brilliant_Park",
+      "https://en.wikipedia.org/wiki/List_of_Another_episodes",
+      "https://en.wikipedia.org/wiki/List_of_Assassination_Classroom_episodes",
+      "https://en.wikipedia.org/wiki/Arpeggio_of_Blue_Steel",
+      "https://en.wikipedia.org/wiki/List_of_Arakawa_Under_the_Bridge_episodes"
+    ],
+    "skipped": [
+      "Amagi S00E01-03 (OVA/especiales sin identificar con certeza)",
+      "Another S00E01 (OVA)",
+      "Another E08 (falta el archivo)"
+    ],
+    "synopsis": "pendiente (0 %)",
+    "round2": {
+      "zoids": "+48 (S01E20-67), 100%",
+      "Bakuman": "+33 (S02E18-25, S03E01-25), 100%",
+      "Evangelion": "+5 (E18-20, 25, 26); E21-24 sin título (Wikipedia no lista título de TV para ellos) y 3 películas S00 sin título",
+      "Gargantia": "S00 (10 especiales) sin identificar, no tocado",
+      "origen": "translation (desde Wikipedia)"
+    },
+    "round3": {
+      "Digimon Frontier": "+17 (E34-50), 100%; E40 sin título original japonés (la fuente trae caracteres chinos erróneos)",
+      "Guilty Crown": "+6 (E17-22), 22/23 (queda el especial)",
+      "pendientes_no_tocados": {
+        "Martin Mystery S03": "en disco hay 14 archivos (E11 falta) y Wikipedia da 26 episodios con otra agrupación: mapeo ambiguo",
+        "Deadman Wonderland E11-12": "fuente no verificada (resumen)",
+        "Mnemosyne E3-6": "fuente no encontrada (404)",
+        "Evangelion E21-24": "sin título de TV en la fuente"
+      }
+    }
+  },
+  "synopsis20261217": {
+    "fecha": "2026-12-17",
+    "cobertura": {
+      "episodios": 3252,
+      "conTitulo": 3134,
+      "conSinopsis": 3031,
+      "porcentajeSinopsis": 93
+    },
+    "olas": "3 oleadas (subagentes + importación con scripts/episode-metadata.mjs, sin sobrescribir); ~60 series; fuente Wikipedia EN reescrita en español, ≤35 palabras, sin spoilers",
+    "pendientes": [
+      "Terra Formars (28, fuente sin resúmenes)",
+      "C The Money of Soul (11)",
+      "MM! E02-E12",
+      "Tokyo Ravens E13-16 y E21-24",
+      "Hunter x Hunter ~31",
+      "Martin Mystery S03 (14 archivos sin título)",
+      "Noucome E06,07,09,10",
+      "especiales/OVAs sin título local o correspondencia segura"
+    ],
+    "revisar": [
+      "Kokoro Connect S01E09",
+      "Evangelion E21-24",
+      "Pokemon S02E21/E24/E35 S03E02",
+      "Higurashi S00",
+      "sinopsis genéricas (zoids 25-33/46-64, Teen Wolf S05-06)"
+    ],
+    "nota": "Mnemosyne E03-06 corregidos con datos aportados por el usuario (captura); respaldo en data/code-backups/Mnemosyne-episodes-20261217.json"
+  },
+  "streamingReliability20261218": {
+    "fecha": "2026-12-18",
+    "doc": "docs/control-center/STREAMING-RELIABILITY.md",
+    "bloques": {
+      "A-auditoria": {
+        "result": "PASS",
+        "evidence": "Reproducido con el código anterior en servidor aislado: 6 ERR_STREAM_UNABLE_TO_PIPE, 75 request aborted/ECONNABORTED, 81 errores no controlados; causas: carrera con los await previos al pipeline, POST de telemetría cortado (sendBeacon), MediaError 2 sin recuperación"
+      },
+      "B-backend": {
+        "result": "PASS",
+        "note": "streamFile con StreamOutcome/FileHandle/AbortSignal, serveTracked, disconnect.ts, StreamStats (aborted vs errors), cancelación de trabajos FFmpeg huérfanos, límite de perfiles acotado a /profile* (afectaba a Connect); activar requiere build + reinicio del 3000 (lo hace el usuario)"
+      },
+      "C-reproductor": {
+        "result": "PARTIAL",
+        "note": "3 reintentos, posición/pistas conservadas, estados de conexión; validado en Chrome real con corte de red por proxy TCP y UA de Chromecast/iPhone. Chromecast/APK físico, iPhone/Safari real: NO validados"
+      },
+      "D-streaming-health": {
+        "result": "PASS",
+        "note": "/admin/streaming con datos reales y N/D; endpoint /api/admin/streaming/health; migración SQLite #4 aditiva verificada sobre copia de la base real"
+      },
+      "E-validacion": {
+        "result": "PARTIAL",
+        "note": "Automatizadas: backend 25 archivos, frontend 14; E2E Chrome 18/18; Connect 13/13; antes/después sin diferencias de rendimiento. TV física sin probar; backend/dist y frontend/dist de producción no reconstruidos (decisión del usuario)"
+      },
+      "F-documentacion": {
+        "result": "PASS",
+        "note": "skill novaplay-streaming-reliability, CLAUDE.md, AGENTS.md, README.md, STREAMING-RELIABILITY.md"
+      }
+    },
+    "respaldos": [
+      "data/code-backups/src-20261217-2332-prestreaming.tgz",
+      "data/code-backups/src-20261218-0010-streaming-final.tgz",
+      "data/backups/homeflix-pre-streaming-health-20261218.db"
+    ],
+    "pendiente": [
+      "Prueba física en el Chromecast: reproducir, saltar, cortar el Wi-Fi 10 s y confirmar «Reconectando…»",
+      "Probar en iPhone/Safari real",
+      "Usuario: npm run build y reiniciar el 3000 sin reproducciones activas"
+    ]
+  },
+  "tmdbArtwork20261218": {
+    "status": "applied-catalog-pilot-approved",
+    "pending": [
+      "7 ambiguas a mano en el Studio: Arakawa Under the Bridge, Great Teacher Onizuka, Green Green, 4 peliculas Pokemon",
+      "logo oficial TMDB en frontend/public/tmdb-logo.svg (lo descarga el usuario)",
+      "stills de episodios no implementados"
+    ],
+    "doc": "docs/control-center/TMDB-ARTWORK.md",
+    "backups": [
+      "data/code-backups/src-20261218-0022-pretmdb.tgz",
+      "data/artwork-backups/artwork-*-pretmdb.tgz",
+      "data/artwork-backups/artwork-20261218-pilot-pre-apply.tgz",
+      "data/artwork-backups/artwork-20261218-fullcatalog-pre-apply.tgz"
+    ],
+    "tests": {
+      "backend": "26 files / 329 tests",
+      "frontend": "14 files / 89 tests"
+    },
+    "applied": {
+      "series": 80,
+      "movies": 11,
+      "errors": 0,
+      "date": "2026-12-18"
+    }
+  },
+  "cinemaExperience20261219": {
+    "status": "implementado y validado en servidor aislado; TV física pendiente",
+    "doc": "docs/control-center/CINEMA-EXPERIENCE.md",
+    "migration": 5,
+    "tests": {
+      "backend": 342,
+      "frontend": 103
+    },
+    "pending": [
+      "Validación en Chromecast",
+      "Activar en producción (build + reinicio por el usuario)",
+      "Analizar y aprobar series en /admin/smart-skip"
+    ]
+  }
+}

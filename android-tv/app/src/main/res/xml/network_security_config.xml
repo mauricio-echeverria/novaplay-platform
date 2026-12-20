@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  NovaPlay sirve por HTTP en la red doméstica (sin cifrado). Android no permite listar rangos CIDR aquí,
+  así que se permite texto claro de forma explícita y la restricción real a hosts de red local la aplica
+  la app (UrlPolicy: IPv4 privada, *.local, nombre sin dominio o localhost; nunca dominios públicos).
+  Los certificados HTTPS inválidos NUNCA se aceptan (WebViewClient.onReceivedSslError cancela siempre).
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
