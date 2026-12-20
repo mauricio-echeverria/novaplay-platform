@@ -104,6 +104,13 @@ git pull
 
 `setup.sh` y `start.sh` no tocan `media/` ni el contenido de `data/`. Las migraciones de la base de datos son aditivas y se aplican una sola vez.
 
+## Limitaciones conocidas
+
+- El asistente muestra las carpetas de medios configuradas, pero **no las cambia**: edita `MEDIA_ROOT` / `MOVIES_ROOT` en `.env` y reinicia.
+- El asistente solo se activa con base y biblioteca vacías (ver tabla de solución de problemas).
+- Ubuntu y otros Linux: validados por ruta técnica, no en un equipo Ubuntu real.
+- El aviso `ExperimentalWarning: SQLite` que muestra Node 22 es informativo.
+
 ## Solución de problemas
 
 | Síntoma | Causa probable | Solución |
@@ -117,6 +124,7 @@ git pull
 | La TV no encuentra el servidor | Red distinta o firewall | Usa la IP del servidor (`http://<IP>:3000`) en la TV. Comprueba que el equipo no esté en modo invitado Wi-Fi. |
 | `ERR_CONNECTION_REFUSED` desde el móvil | `HOST=127.0.0.1` en `.env` (solo este equipo) | Usa `HOST=0.0.0.0`, que es el valor por defecto, para aceptar la red local. |
 | `./setup.sh` falla en `npm ci` | Red o versión de npm | Reintenta; si persiste, borra `node_modules` y vuelve a ejecutarlo. |
+| No aparece el asistente de bienvenida | Ya había contenido o acceso admin antes del primer arranque | El asistente solo aparece con biblioteca vacía. Crea el acceso con `npm run admin:set-password -w backend` y el perfil en la pantalla de perfiles. |
 
 Más detalles de configuración: [`CONFIGURATION.md`](CONFIGURATION.md). Copias de seguridad: sección de la misma guía.
 
