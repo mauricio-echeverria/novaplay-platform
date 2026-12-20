@@ -7,6 +7,21 @@ Interfaz propia (React) y backend propio (Express + FFmpeg). No depende de Jelly
 
 > Tus vídeos se leen desde una carpeta local y **nunca se modifican**. Los datos (perfiles, progreso, favoritos, caché) viven en `data/`.
 
+## Quick Start
+
+```bash
+git clone https://github.com/<tu-usuario>/novaplay-platform.git
+cd novaplay-platform
+./setup.sh      # requisitos, .env, carpetas, dependencias (lockfile), base de datos y compilación
+./start.sh      # arranca el servidor
+```
+
+Abre **http://localhost:3000**. En la primera instalación, el asistente te guía por el acceso de administrador, el primer perfil,
+el escaneo de la biblioteca y las direcciones para tu Smart TV y tu móvil.
+
+Requisitos: **Node.js 22.13+** y **FFmpeg** (recomendado). Guías completas: [Instalación](docs/INSTALLATION.md) ·
+[Biblioteca](docs/LIBRARY-ONBOARDING.md) · [Configuración](docs/CONFIGURATION.md).
+
 ## Características
 
 - **Catálogo de series y películas** construido a partir de tus carpetas, con temporadas, episodios, metadatos, carátulas y búsqueda por títulos alternativos.
@@ -44,19 +59,14 @@ Node.js, TypeScript, Express 5, SQLite (`node:sqlite`), FFmpeg / FFprobe, sharp,
 
 ## Requisitos
 
-- Node.js 20.11 o superior y npm.
+- Node.js 22.13 o superior y npm (usa `node:sqlite`, integrado en Node).
 - **FFmpeg y FFprobe** (recomendado): miniaturas, datos técnicos (duración, resolución, códecs) y carátulas generadas desde fotogramas.
   En macOS: `brew install ffmpeg`. Sin ellos NovaPlay sigue funcionando, pero sin miniaturas ni datos técnicos; el servidor lo avisa al arrancar.
 - Para la aplicación de TV: Android SDK (Build Tools 34) y JDK compatibles con Gradle. Ver [`android-tv/`](android-tv/).
 
 ## Instalación rápida
 
-```bash
-npm install
-cp .env.example .env          # ajusta MEDIA_ROOT y, si lo usas, TMDB_READ_ACCESS_TOKEN
-npm run build
-npm start                     # http://localhost:3000
-```
+Ver [Quick Start](#quick-start) arriba. Equivalente manual: `npm ci`, `cp .env.example .env`, `npm run db:init -w backend`, `npm run build` y `npm start`.
 
 `./start.sh` instala lo necesario si falta, compila si hay cambios y arranca el servidor sin que el equipo entre en suspensión.
 `./start.sh --dev` arranca en modo desarrollo.
@@ -127,6 +137,9 @@ Disponible en `/admin` tras definir la contraseña con `npm run admin:set-passwo
 
 ## Documentación
 
+- [`docs/INSTALLATION.md`](docs/INSTALLATION.md): instalación limpia en macOS y Ubuntu, actualización y solución de problemas.
+- [`docs/LIBRARY-ONBOARDING.md`](docs/LIBRARY-ONBOARDING.md): estructura de series y películas, con Claude Code o sin él.
+- [`docs/CONFIGURATION.md`](docs/CONFIGURATION.md): variables, administrador, TMDB, FFmpeg, red y Android TV.
 - [`AGENTS.md`](AGENTS.md) y [`CLAUDE.md`](CLAUDE.md): reglas de trabajo del proyecto.
 - [`docs/control-center/`](docs/control-center/): diseño, operación, seguridad y estado del plan.
   - [`CONNECT.md`](docs/control-center/CONNECT.md) · [`PROFILES.md`](docs/control-center/PROFILES.md) · [`TMDB-ARTWORK.md`](docs/control-center/TMDB-ARTWORK.md) · [`STREAMING-RELIABILITY.md`](docs/control-center/STREAMING-RELIABILITY.md) · [`NOVAPLAY-TV.md`](docs/control-center/NOVAPLAY-TV.md)
@@ -139,3 +152,4 @@ NovaPlay está pensado para uso doméstico en red local. No envía datos de repr
 ## Licencia
 
 Pendiente de definir por el propietario del proyecto.
+

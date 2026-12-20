@@ -21,8 +21,11 @@ Streaming **privado y local** (React + Express + FFmpeg). Las reglas completas d
 | `novaplay-profiles` | Perfiles, sincronización entre dispositivos, migración de localStorage, conflictos de progreso, copias/restauración de perfiles. |
 | `novaplay-operations` | Diagnosticar el servidor en marcha: sesiones, recursos, errores de reproducción, trabajos FFmpeg, salud (Control Center `/admin`). |
 | `novaplay-streaming-reliability` | Errores `ERR_STREAM_UNABLE_TO_PIPE` / `request aborted` / `ECONNABORTED` / «Error de reproducción», cortes de reproducción, reconexión del reproductor, cancelación de trabajos FFmpeg y Streaming Health (`/admin/streaming`). |
+| `novaplay-installation` | Instalación en un equipo nuevo (macOS/Ubuntu): requisitos (Node 22.13+, FFmpeg), `setup.sh`, prueba desde clon limpio, asistente de primera instalación y onboarding de biblioteca con o sin Claude. Documentación: `docs/INSTALLATION.md`, `docs/LIBRARY-ONBOARDING.md`, `docs/CONFIGURATION.md`. |
 
 Control Center en `/admin` (acceso: `npm run admin:set-password`, sin contraseña por defecto; nunca guardes ni imprimas credenciales). Pruebas: levanta una copia en otro puerto con `DATA_DIR`, no mates el servidor del usuario.
+
+Instalación: `./setup.sh` (idempotente; crea `.env` solo si falta y nunca toca `media/` ni `data/`) y luego `./start.sh`. Requiere **Node ≥ 22.13** (`node:sqlite`). El asistente de primera instalación solo aparece con base y biblioteca vacías; sus endpoints `/api/setup/*` crean el acceso admin solo desde el propio equipo.
 
 Auditoría rápida (solo lectura): `node scripts/library-audit.mjs`.
 

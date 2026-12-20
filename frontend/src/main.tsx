@@ -6,12 +6,15 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import './index.css';
 import { LibraryProvider } from './state/LibraryContext';
+import { SetupGate } from './components/setup/SetupGate';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <LibraryProvider>
-        <App />
+        <SetupGate>
+          <App />
+        </SetupGate>
       </LibraryProvider>
     </BrowserRouter>
   </StrictMode>,

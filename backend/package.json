@@ -9,7 +9,8 @@
     "start": "node dist/index.js",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "admin:set-password": "tsx src/cli/set-password.ts"
+    "admin:set-password": "tsx src/cli/set-password.ts",
+    "db:init": "tsx src/cli/init-db.ts"
   },
   "dependencies": {
     "dotenv": "^18.0.10",

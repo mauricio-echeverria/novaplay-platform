@@ -7,18 +7,17 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 if ! command -v node >/dev/null 2>&1; then
-  echo "✗ Node.js no está instalado (se necesita >= 20.11). Instálalo desde https://nodejs.org" >&2
+  echo "✗ Node.js no está instalado (se necesita >= 22.13). Instálalo desde https://nodejs.org o ejecuta ./setup.sh" >&2
   exit 1
 fi
-NODE_MAJOR=$(node -p "process.versions.node.split('.')[0]")
-if [ "$NODE_MAJOR" -lt 20 ]; then
-  echo "✗ Node $(node -v) es demasiado antiguo (se necesita >= 20.11)." >&2
+if ! node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=13)?0:1)'; then
+  echo "✗ Node $(node -v) es demasiado antiguo (se necesita >= 22.13: node:sqlite)." >&2
   exit 1
 fi
 
 if [ ! -d node_modules ] || [ package-lock.json -nt node_modules ]; then
-  echo "→ Instalando dependencias…"
-  npm install
+  echo "→ Instalando dependencias desde package-lock.json…"
+  if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install; fi
 fi
 
 if [ "${1:-}" = "--dev" ]; then

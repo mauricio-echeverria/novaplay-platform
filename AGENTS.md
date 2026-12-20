@@ -145,6 +145,13 @@ Una app Android TV nativa debe consumir los mismos endpoints sin cambios en el b
 - Película = entidad propia (`/api/movies`), reutiliza el pipeline como S01E01 interno; no crear segundo reproductor ni segunda base de datos. Alternativas: nunca elegir por tamaño.
 - Skill: `.claude/skills/movie-onboarding/`.
 
+## Instalación y onboarding (2026-12-20)
+- Requisitos: **Node ≥ 22.13** (el backend usa `node:sqlite`; con Node 20 no arranca) y FFmpeg/FFprobe recomendados. `engines` en `package.json` lo refleja.
+- Instalación nueva: `./setup.sh` (idempotente, sin software global ni permisos de administrador, usa `npm ci` con el lockfile, nunca sobrescribe `.env`, `media/` ni `data/`) y luego `./start.sh`. Guía: `docs/INSTALLATION.md`; variables: `docs/CONFIGURATION.md`; bibliotecas: `docs/LIBRARY-ONBOARDING.md`.
+- Asistente de primera instalación: solo con base vacía (sin perfiles ni catálogo). `GET /api/setup/status`; `POST /api/setup/admin` solo desde loopback y una sola vez. Una instalación existente nunca lo activa.
+- Pruebas de instalación: en un clon limpio fuera del proyecto, con `DATA_DIR`/`MEDIA_ROOT` propios y medios sintéticos. Skill `novaplay-installation`.
+- Scripts de Android (`scripts/tv-*.sh`): rutas de Java y Android SDK detectadas o sobrescribibles; `tv-discover.sh` usa `dns-sd` (solo macOS).
+
 ## Concurrencia entre sesiones (regla permanente)
 - Pueden trabajar varias sesiones de Claude a la vez sobre este proyecto (sin Git no hay historial). Antes de editar un archivo compartido, léelo de nuevo: si cambió en disco desde tu última lectura (fecha de modificación o contenido), **no lo sobrescribas**; intégrate sobre lo que hay.
 - Un archivo de código con 0 bytes o truncado es señal de conflicto: no lo reconstruyas sin comprobar antes si otra sesión ya lo recuperó (tamaño, fecha, `data/code-backups/`, `frontend/dist`/source maps, historial de VS Code).

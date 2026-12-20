@@ -7,6 +7,7 @@ import { isClientDisconnect } from '../streaming/disconnect.js';
 import { serveTracked } from '../streaming/serve.js';
 import { PLAYBACK_ID_PATTERN } from '../streaming/StreamStats.js';
 import type { Services } from '../services.js';
+import { createSetupRouter } from './setup.js';
 import { createAdminRouter } from './admin.js';
 import { createSessionRouter } from './session.js';
 import { createProfilesRouter } from './profiles.js';
@@ -60,6 +61,7 @@ export function createApiRouter(library: LibraryService, svc?: Services): Router
     api.use(createPlaybackRouter(svc));
     api.use('/connect', createConnectRouter(svc));
     api.use('/admin', createAdminRouter(svc, library));
+    api.use('/setup', createSetupRouter(svc, library));
   }
 
   api.get('/health', (_req, res) => {
