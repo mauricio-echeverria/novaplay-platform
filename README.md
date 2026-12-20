@@ -1,5 +1,7 @@
 # NovaPlay
 
+NovaPlay es una plataforma de streaming multimedia autohospedada para películas, series y anime, con soporte para Android TV, perfiles sincronizados, reproducción remota, detección inteligente de intros y un panel de administración centralizado.
+
 Plataforma de streaming **privada y local** para ver tus series y películas desde tu ordenador, tu móvil, tu tablet y tu Smart TV.
 Interfaz propia (React) y backend propio (Express + FFmpeg). No depende de Jellyfin, Plex ni Kodi, y funciona sin Internet.
 
