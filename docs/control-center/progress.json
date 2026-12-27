@@ -28,7 +28,6 @@
       ],
       "pending": [
         "enriquecimiento de las 63 series restantes (715 títulos y 2.290 sinopsis)",
-        "recuperar los 12 archivos de Kaiju No. 8 (requiere los originales del usuario)",
         "episodios con numeración alternativa (p. ej. Elfen Lied E09/E14) a revisar a mano"
       ]
     },
@@ -49,7 +48,7 @@
       "note": "Solo diseño: docs/control-center/ROADMAP.md"
     }
   },
-  "resume": "Siguiente: enriquecer la siguiente serie con scripts/episode-metadata.mjs (ver metadataEnrichment) y recuperar Kaiju No. 8.",
+  "resume": "Siguiente: enriquecer la siguiente serie con scripts/episode-metadata.mjs (ver metadataEnrichment).",
   "phase5": {
     "updated": "2026-12-14",
     "blocks": {
@@ -84,7 +83,6 @@
     },
     "evidence": "capturas archivadas fuera del repositorio en `data/cleanup-backups/20261220/eliminados-imagenes-y-android.tgz`",
     "pendingCarriedOver": [
-      "recuperar 12 archivos Kaiju No. 8",
       "715 títulos y 2.290 sinopsis pendientes",
       "33 episodios faltantes",
       "16 avisos de numeración",

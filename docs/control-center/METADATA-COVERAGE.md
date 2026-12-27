@@ -45,7 +45,6 @@ Serie procesada en esta fase: **Dragon Ball** (T1 = Dragon Ball 1–153, T2 = Dr
 | Itazura Na Kiss | 25 | 24 | 1 | 0 | 25 | 96% | 0% |  |
 | Junjou Romantica | 25 | 24 | 1 | 0 | 25 | 96% | 0% |  |
 | Kaichou wa Maid-sama! | 27 | 26 | 1 | 0 | 27 | 96% | 0% |  |
-| Kaiju No 8 | 12 | 12 | 0 | 0 | 12 | 100% | 0% |  |
 | Kakumeiki Valvrave | 24 | 24 | 0 | 0 | 24 | 100% | 0% |  |
 | Kodomo no Jikan | 18 | 12 | 6 | 0 | 18 | 67% | 0% |  |
 | Koi to Uso | 11 | 11 | 0 | 0 | 11 | 100% | 0% | falta E8 |

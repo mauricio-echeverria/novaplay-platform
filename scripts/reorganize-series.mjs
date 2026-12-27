@@ -13,6 +13,7 @@
  *   --offset "<subcarpeta>=<n>"  suma n al número de episodio de esa subcarpeta ("." = raíz; segunda parte de una temporada partida).
  *   --season "<subcarpeta>=<n>"   fuerza la temporada de una subcarpeta ("." = archivos de la raíz). Repetible.
  *   --special "<archivo>=<n>"     película/OVA/especial: va a Specials/S00E0n - <título>.ext (n elegido por ti). Repetible.
+ *   --episode "<archivo>=SxxEyy"  asigna temporada y episodio exactos (numeración local distinta de la oficial). Admite "<subcarpeta>/<archivo>". Repetible.
  *   --skip "<archivo>"            lo deja donde está (no se mueve ni se cuenta). Repetible.
  *   --revert <manifiesto.json>    deshace una operación guardada en data/reorg/ (simulación; con --apply la ejecuta).
  *   --catalog <url>               HomeFlix en marcha (defecto http://localhost:3000) para anotar el ID previo de cada
@@ -96,7 +97,7 @@ export function stripReleaseNoise(base) {
 }
 
 function parseArgs(argv) {
-  const a = { seasons: [], offsets: [], specials: [], skips: [], apply: false, hash: false, dir: null, revert: null, catalog: process.env.HOMEFLIX_URL ?? 'http://localhost:3000' };
+  const a = { seasons: [], offsets: [], specials: [], episodes: [], skips: [], apply: false, hash: false, dir: null, revert: null, catalog: process.env.HOMEFLIX_URL ?? 'http://localhost:3000' };
   const eq = (v, flag) => {
     const m = /^(.*)=(-?\d+)$/.exec(v ?? '');
     if (!m) throw new Error(`${flag} requiere "<nombre>=<n>"`);
@@ -111,11 +112,15 @@ function parseArgs(argv) {
     else if (t === '--season') a.seasons.push(eq(argv[++i], '--season'));
     else if (t === '--offset') a.offsets.push(eq(argv[++i], '--offset'));
     else if (t === '--special') a.specials.push(eq(argv[++i], '--special'));
-    else if (t === '--skip') a.skips.push(argv[++i] ?? '');
+    else if (t === '--episode') {
+      const m = /^(.+)=S(\d{1,3})E(\d{1,4})$/i.exec(argv[++i] ?? '');
+      if (!m || Number(m[2]) === 0) throw new Error('--episode requiere "<archivo>=SxxEyy" (para especiales usa --special)');
+      a.episodes.push({ name: m[1], season: Number(m[2]), episode: Number(m[3]) });
+    } else if (t === '--skip') a.skips.push(argv[++i] ?? '');
     else if (t.startsWith('--')) throw new Error(`Opción desconocida: ${t}`);
     else if (!a.dir) a.dir = t;
   }
-  if (!a.dir && !a.revert) throw new Error('Uso: reorganize-series.mjs <carpeta-serie> [--season "<sub>=<n>"] [--special "<archivo>=<n>"] [--skip "<archivo>"] [--hash] [--apply]   |   --revert <manifiesto.json> [--apply]');
+  if (!a.dir && !a.revert) throw new Error('Uso: reorganize-series.mjs <carpeta-serie> [--season "<sub>=<n>"] [--special "<archivo>=<n>"] [--episode "<archivo>=SxxEyy"] [--skip "<archivo>"] [--hash] [--apply]   |   --revert <manifiesto.json> [--apply]');
   return a;
 }
 
@@ -128,13 +133,15 @@ const sha256 = (file) =>
 const isVideo = (e) => e.isFile() && !e.name.startsWith('.') && VIDEO_EXT.has(path.extname(e.name).toLowerCase());
 
 /** Plan puro (sin tocar el disco salvo lecturas). Devuelve { items, problems, notes }. */
-async function buildPlan(seriesDir, args) {
+export async function buildPlan(seriesDir, args) {
   const items = [];
   const problems = [];
   const notes = [];
   const skips = new Set(args.skips.map(norm));
   const specialByName = new Map(args.specials.map((s) => [norm(s.name), s.n]));
-  const offsetBy = new Map(args.offsets.map((o) => [norm(o.name), o.n]));
+  const episodeByName = new Map((args.episodes ?? []).map((e) => [norm(e.name), { season: e.season, episode: e.episode }]));
+  const usedEpisodes = new Set();
+  const offsetBy = new Map((args.offsets ?? []).map((o) => [norm(o.name), o.n]));
   const seasonOverride = new Map(args.seasons.map((s) => [norm(s.name), s.n]));
 
   // Orígenes: raíz (".") y subcarpetas de primer nivel.
@@ -171,14 +178,17 @@ async function buildPlan(seriesDir, args) {
         items.push({ kind: 'special', season: 0, episode: special, fromRel, toRel, from: path.join(seriesDir, fromRel), to: path.join(seriesDir, toRel) });
         continue;
       }
+      const exactKey = [norm(fromRel), norm(name)].find((k) => episodeByName.has(k));
+      const exact = exactKey === undefined ? null : episodeByName.get(exactKey);
+      if (exact) usedEpisodes.add(exactKey);
       const code0 = parseEpisode(name);
-      const code = code0 && offsetBy.has(norm(src.folder)) ? { ...code0, episode: code0.episode + offsetBy.get(norm(src.folder)) } : code0;
+      const code = exact ? exact : code0 && offsetBy.has(norm(src.folder)) ? { ...code0, episode: code0.episode + offsetBy.get(norm(src.folder)) } : code0;
       if (!code) {
         problems.push(`Sin número de episodio reconocible: ${fromRel} (¿película/OVA? usa --special "${name}=<n>"; o --skip)`);
         continue;
       }
       // Temporada: la de la carpeta (o la raíz = 1); si el archivo trae otra, es un conflicto: se informa.
-      const folderSeason = src.season;
+      const folderSeason = exact ? exact.season : src.season;
       const season = folderSeason ?? code.season ?? 1;
       if (folderSeason !== null && code.season !== undefined && code.season !== folderSeason) {
         problems.push(`Conflicto carpeta/archivo: ${fromRel} (carpeta = temporada ${folderSeason}, archivo = temporada ${code.season})`);
@@ -202,6 +212,8 @@ async function buildPlan(seriesDir, args) {
       items.push({ kind: 'episode', season, episode: code.episode, fromRel, toRel: finalRel, from: path.join(seriesDir, fromRel), to: path.join(seriesDir, finalRel) });
     }
   }
+
+  for (const k of episodeByName.keys()) if (!usedEpisodes.has(k)) problems.push(`--episode: no existe el archivo "${k}"`);
 
   // Conflictos: dos orígenes -> mismo episodio/destino, y destinos ya ocupados por otro archivo.
   const byEp = new Map();
